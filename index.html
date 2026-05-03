@@ -1,0 +1,1527 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ITO YUKI — 考えすぎることを仕事にしたい。</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+/* ── tokens ── */
+:root {
+  --bg:   #f6efde;
+  --ink:  #141414;
+  --pink: #ff2987;
+  --teal: #22c4b6;
+  --yel:  #ffd233;
+  --dark: #111111;
+}
+
+/* ── reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Archivo","Noto Sans JP",system-ui,sans-serif;
+  -webkit-font-smoothing: antialiased;
+  cursor: none;
+  overflow-x: hidden;
+}
+img { display: block; max-width: 100%; }
+a   { color: inherit; text-decoration: none; }
+
+/* ── film grain ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -50%;
+  width: 200%; height: 200%;
+  opacity: .034;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 300px 300px;
+  pointer-events: none;
+  z-index: 9997;
+  animation: grain .45s steps(3) infinite;
+}
+@keyframes grain {
+  0%   { transform: translate(0,0); }
+  33%  { transform: translate(-3%,-2%); }
+  66%  { transform: translate(2%,3%); }
+  100% { transform: translate(-1%,1%); }
+}
+
+/* ── scanlines ── */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0, transparent 3px,
+    rgba(0,0,0,.016) 3px, rgba(0,0,0,.016) 4px
+  );
+  pointer-events: none;
+  z-index: 9996;
+}
+
+/* ── cursor ── */
+.cursor {
+  position: fixed; top: 0; left: 0;
+  width: 13px; height: 13px;
+  background: var(--pink); border-radius: 50%;
+  pointer-events: none; z-index: 99999;
+  transform: translate(-50%,-50%);
+  transition: width .18s ease, height .18s ease;
+  mix-blend-mode: multiply;
+  will-change: left, top;
+}
+.cursor.hover { width: 36px; height: 36px; }
+
+/* ── layout ── */
+.page { max-width: 1240px; margin: 0 auto; padding: 0 56px; position: relative; }
+
+/* ══════════ NAV ══════════ */
+.nav-wrap {
+  position: sticky; top: 0; z-index: 500;
+  background: rgba(246,239,222,.90);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(26,26,26,.12);
+}
+.nav {
+  max-width: 1240px; margin: 0 auto; padding: 0 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 56px;
+}
+.logo {
+  font-family: "Archivo Black",sans-serif;
+  font-size: 19px; letter-spacing: .06em; color: var(--pink);
+  transition: opacity .15s;
+}
+.logo:hover { opacity: .72; }
+.nav-links {
+  display: flex; gap: 38px; align-items: center;
+  font-family: "JetBrains Mono",monospace;
+  font-size: 10.5px; letter-spacing: .22em; font-weight: 500;
+}
+.nav-links a { color: #333; transition: color .15s; }
+.nav-links a:hover { color: var(--pink); }
+.nav-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--pink);
+  animation: nav-pulse 2.2s ease infinite;
+}
+@keyframes nav-pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(255,41,135,.4); }
+  50%      { box-shadow: 0 0 0 5px rgba(255,41,135,0); }
+}
+
+/* ══════════ HERO ══════════ */
+.hero { position: relative; padding: 52px 0 96px; min-height: 660px; }
+
+.vert-tag {
+  position: absolute; left: -22px; top: 200px;
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  font-family: "JetBrains Mono",monospace;
+  font-size: 9.5px; letter-spacing: .36em; color: var(--pink); font-weight: 500;
+}
+.plus-row {
+  position: absolute; left: -18px; top: 80px;
+  color: var(--pink); font-family: "JetBrains Mono",monospace;
+  font-size: 13px; line-height: 1.3; font-weight: 700;
+}
+
+/* deco floats */
+.deco { position: absolute; pointer-events: none; user-select: none; }
+.deco img { display: block; }
+@keyframes fl-a { 0%,100%{transform:translateY(0) rotate(0)}    50%{transform:translateY(-10px) rotate(2deg)} }
+@keyframes fl-b { 0%,100%{transform:translateY(0) rotate(0)}    50%{transform:translateY(9px)   rotate(-3deg)} }
+@keyframes fl-c { 0%,100%{transform:translateY(0) rotate(0)}    40%{transform:translateY(-7px)  rotate(1.5deg)} 80%{transform:translateY(5px) rotate(-1.5deg)} }
+.fl-a { animation: fl-a 5.5s ease-in-out infinite; }
+.fl-b { animation: fl-b 6.5s ease-in-out infinite; }
+.fl-c { animation: fl-c 8s   ease-in-out infinite; }
+
+.deco.checker-top { top:6px;   left:240px; width:120px; }
+.deco.zigzag      { top:30px;  left:240px; width:160px; }
+.deco.wavy        { top:54px;  left:50px;  width:200px; opacity:.85; }
+.deco.dots-grid   { top:52px;  left:430px; width:80px; }
+.deco.pink-half   { top:36px;  left:520px; width:54px; }
+.deco.teal-dot    { top:96px;  left:584px; width:40px; }
+.deco.pink-bars   { top:330px; right:-30px; width:140px; z-index:3; }
+.deco.pink-cross  { top:120px; right:-36px; width:34px; z-index:3; }
+.deco.pink-s      { top:520px; right:-40px; width:60px; }
+
+/* status tag */
+.status-tag {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: "JetBrains Mono",monospace;
+  font-size: 10px; letter-spacing: .24em; color: #666;
+  margin-bottom: 18px; position: relative; z-index: 2;
+}
+.status-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--teal);
+  animation: blink 1.5s step-start infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* glitch title */
+.hero-title {
+  font-family: "Archivo Black",sans-serif;
+  color: var(--pink);
+  font-size: clamp(96px,15vw,200px);
+  line-height: .86; letter-spacing: -.01em;
+  margin: 0; position: relative; z-index: 2;
+  animation: glitch-hero 7s ease-in-out infinite;
+}
+@keyframes glitch-hero {
+  0%,87%,100% { transform: none; text-shadow: none; }
+  88%   { transform: skewX(-1.2deg) translateX(-6px);
+          text-shadow: 5px 0 0 rgba(34,196,182,.65), -5px 0 0 rgba(255,210,51,.65); }
+  89.5% { transform: skewX(.6deg)   translateX(5px);
+          text-shadow: -4px 0 0 rgba(34,196,182,.5),  4px 0 0 rgba(255,210,51,.5); }
+  91%   { transform: skewX(-.3deg)  translateX(-2px);
+          text-shadow: 2px 0 0 rgba(34,196,182,.3),  -2px 0 0 rgba(255,210,51,.3); }
+  92%   { transform: none; text-shadow: none; }
+}
+
+.hero-sub-jp {
+  font-family: "Noto Sans JP",sans-serif; font-weight: 700;
+  font-size: 27px; margin: 24px 0 10px; letter-spacing: .02em;
+  position: relative; z-index: 2;
+}
+.hero-sub-en {
+  font-family: "JetBrains Mono",monospace; font-size: 12px;
+  letter-spacing: .22em; color: var(--pink); font-weight: 500;
+  margin: 0 0 28px; position: relative; z-index: 2;
+}
+
+.hero-cta { display: flex; gap: 14px; position: relative; z-index: 2; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 28px; border-radius: 999px;
+  font-family: "Archivo",sans-serif; font-weight: 700;
+  font-size: 14px; letter-spacing: .04em;
+  border: 1.5px solid var(--ink);
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
+  cursor: none;
+}
+.btn:hover { transform: translateY(-3px); }
+.btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.btn-primary {
+  background: var(--pink); color: #fff; border-color: var(--pink);
+  box-shadow: 0 4px 18px rgba(255,41,135,.28);
+}
+.btn-primary:hover { background: #e81f73; box-shadow: 0 8px 28px rgba(255,41,135,.45); }
+.btn-ghost { background: transparent; color: var(--ink); }
+.btn-ghost:hover { background: var(--ink); color: var(--bg); }
+
+.dot-row {
+  display: flex; gap: 12px; margin-top: 36px;
+  align-items: center; position: relative; z-index: 2;
+}
+.dot-row span { width: 9px; height: 9px; border-radius: 50%; }
+.dot-row .d1{background:var(--pink)} .dot-row .d2{background:var(--teal)}
+.dot-row .d3{background:var(--yel)}  .dot-row .d4{background:#ffb02e}
+.dot-row .d5{background:var(--ink)}
+
+.hero-portrait {
+  position: absolute; right: -24px; top: 0;
+  width: 560px; max-width: 55%; z-index: 1;
+}
+.hero-portrait .yellow-c {
+  position: absolute; right: 30px; top: -40px; width: 480px; z-index: 0; opacity: .95;
+  animation: fl-b 9s ease-in-out infinite;
+}
+.hero-portrait .person {
+  position: relative; z-index: 1; width: 100%;
+  animation: fl-a 11s ease-in-out infinite;
+}
+
+/* ══════════ MARQUEE ══════════ */
+.mq {
+  overflow: hidden;
+  border-top: 1.5px solid; border-bottom: 1.5px solid;
+  padding: 10px 0;
+}
+.mq.pink { background: var(--pink); border-color: var(--pink); }
+.mq.yel  { background: var(--yel);  border-color: var(--yel);  }
+.mq-inner { display: flex; white-space: nowrap; }
+.mq-inner span {
+  display: inline-block; flex-shrink: 0;
+  animation: mq 14s linear infinite;
+  font-family: "Archivo Black",sans-serif;
+  font-size: 12.5px; letter-spacing: .24em;
+}
+.mq.pink .mq-inner span { color: #fff; }
+.mq.yel  .mq-inner span { color: var(--ink); }
+@keyframes mq { 0%{transform:translateX(0)} 100%{transform:translateX(-100%)} }
+
+/* ══════════ SECTIONS ══════════ */
+.section { position: relative; padding: 54px 0 20px; border-top: 1.5px solid #1a1a1a; }
+.sec-num {
+  position: absolute; left: 0; top: 54px;
+  font-family: "JetBrains Mono",monospace;
+  font-size: 11px; letter-spacing: .1em; color: #1a1a1a; font-weight: 500;
+}
+.sec-rule {
+  position: absolute; left: 34px; top: 62px; bottom: 20px;
+  width: 1px; background: #1a1a1a; opacity: .4;
+}
+.sec-head  { margin: 0 0 20px 84px; }
+.sec-title {
+  font-family: "Archivo Black",sans-serif;
+  font-size: 54px; letter-spacing: .01em; color: var(--pink); line-height: 1;
+}
+
+/* ══════════ ABOUT ══════════ */
+.about-wrap {
+  display: grid; grid-template-columns: 1fr 1.25fr;
+  gap: 44px; align-items: center;
+  margin-left: 84px; padding-bottom: 60px;
+}
+.about-tag {
+  display: inline-block;
+  font-family: "JetBrains Mono",monospace;
+  font-size: 9.5px; letter-spacing: .22em; color: var(--pink);
+  border: 1px solid var(--pink); border-radius: 999px;
+  padding: 3px 12px; margin-bottom: 16px;
+}
+.about-copy { font-family: "Noto Sans JP",sans-serif; font-size: 14.5px; line-height: 2.0; color: #333; }
+.about-card { border-radius: 14px; overflow: hidden; position: relative; }
+.about-card::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg,rgba(255,41,135,.07),transparent 55%);
+  pointer-events: none;
+}
+.about-card img { width: 100%; display: block; }
+
+/* ══════════ PROJECTS ══════════ */
+.projects-grid {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 22px; margin-left: 84px; padding-bottom: 60px; position: relative;
+}
+.proj { display: flex; flex-direction: column; gap: 12px; }
+.proj-img { width: 100%; aspect-ratio: 1/1; border-radius: 14px; overflow: hidden; position: relative; }
+.proj-img img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform .4s ease, filter .4s ease;
+}
+.proj:hover .proj-img img { transform: scale(1.05); filter: saturate(1.15); }
+.proj-img::after {
+  content: ''; position: absolute; inset: 0;
+  background: var(--pink); mix-blend-mode: screen; opacity: 0; z-index: 1;
+}
+.proj:hover .proj-img::after { animation: proj-flash .5s ease forwards; }
+@keyframes proj-flash {
+  0%,100%{opacity:0} 10%{opacity:.2} 20%{opacity:0} 35%{opacity:.14} 45%{opacity:0}
+}
+.proj-meta { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px; }
+.proj-label {
+  display: block;
+  font-family: "JetBrains Mono",monospace;
+  font-size: 9px; letter-spacing: .18em; color: #999; margin-bottom: 3px;
+}
+.proj-name { font-family: "Archivo",sans-serif; font-weight: 700; font-size: 14px; color: #1a1a1a; }
+.proj-arrow {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1.4px solid #1a1a1a;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0;
+  transition: all .2s ease;
+}
+.proj:hover .proj-arrow { background: var(--pink); color: #fff; border-color: var(--pink); transform: rotate(45deg); }
+
+/* ══════════ THINKING (dark) ══════════ */
+.thinking-section { background: var(--dark); border-top: 1.5px solid var(--ink); }
+.thinking-inner { max-width: 1240px; margin: 0 auto; padding: 54px 56px 0; position: relative; }
+.thinking-inner .sec-num   { color: #555; }
+.thinking-inner .sec-rule  { background: #555; }
+.thinking-inner .sec-title { color: var(--teal); }
+
+/* horizontal scroll track */
+.think-scroll-outer { overflow: hidden; }
+.think-track {
+  display: flex; gap: 18px;
+  width: max-content;
+  padding: 4px 56px 36px;
+  animation: think-scroll 42s linear infinite;
+}
+.think-track:hover { animation-play-state: paused; }
+@keyframes think-scroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.think-card {
+  flex-shrink: 0; width: 320px;
+  aspect-ratio: 5/3;
+  background-image: url("assets/21_bubble_c.png");
+  background-size: 100% 100%; background-repeat: no-repeat;
+  background-color: transparent;
+  border: none; border-radius: 0;
+  /* white content area: left ~21%, right ~94%, top ~14%, bottom ~82% */
+  padding: 36px 18px 10px 68px;
+  display: flex; flex-direction: column; gap: 7px;
+  position: relative; overflow: visible; cursor: none;
+  transition: transform .22s ease, filter .22s ease;
+}
+.think-card:hover { transform: translateY(-6px) rotate(-1deg) scale(1.02); filter: brightness(1.04); }
+.tc-label {
+  font-family: "JetBrains Mono",monospace;
+  font-size: 9px; letter-spacing: .2em; color: #888; font-weight: 500;
+}
+.tc-title {
+  font-family: "Noto Sans JP",sans-serif;
+  font-size: 13px; font-weight: 700; line-height: 1.6;
+  color: #1a1a1a;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tc-meta {
+  display: flex; justify-content: space-between;
+  font-family: "JetBrains Mono",monospace;
+  font-size: 9px; letter-spacing: .06em; color: #666;
+  padding-right: 22px;
+}
+.tc-arr {
+  position: absolute; top: 20px; right: 22px;
+  font-size: 14px; color: #aaa; transition: color .2s;
+}
+.think-card:hover .tc-arr { color: var(--pink); }
+.thinking-footer {
+  max-width: 1240px; margin: 0 auto;
+  padding: 0 56px 50px;
+  display: flex; justify-content: flex-end;
+}
+.think-more {
+  font-family: "JetBrains Mono",monospace;
+  font-size: 11px; letter-spacing: .2em; color: var(--teal); font-weight: 500;
+  transition: color .15s; cursor: none;
+}
+.think-more:hover { color: var(--pink); }
+
+/* ══════════ CONTACT ══════════ */
+.contact-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 20px; margin-left: 84px; padding-bottom: 60px;
+}
+.contact-btn {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  background: #fff; border: 1.5px solid #1a1a1a; border-radius: 999px;
+  padding: 18px 26px;
+  font-family: "Archivo",sans-serif; font-weight: 700; font-size: 15px;
+  position: relative; overflow: hidden; cursor: none;
+  transition: color .25s ease, border-color .25s ease;
+}
+.contact-btn::before {
+  content: ''; position: absolute; inset: 0;
+  background: var(--pink); border-radius: 999px;
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform .28s cubic-bezier(.4,0,.2,1); z-index: 0;
+}
+.contact-btn:hover::before { transform: scaleX(1); }
+.contact-btn:hover { color: #fff; border-color: var(--pink); }
+.contact-btn:hover .icon { filter: brightness(0) invert(1); }
+.contact-btn > * { position: relative; z-index: 1; }
+.contact-btn .icon { width: 22px; height: 22px; object-fit: contain; }
+
+/* ══════════ FOOTER ══════════ */
+footer {
+  border-top: 1.5px solid #1a1a1a; padding: 20px 0 28px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: "JetBrains Mono",monospace; font-size: 10.5px; letter-spacing: .1em; color: #555;
+}
+.foot-left { display: flex; align-items: center; gap: 10px; }
+.globe {
+  width: 16px; height: 16px; border-radius: 50%; border: 1.2px solid currentColor;
+  background:
+    linear-gradient(currentColor,currentColor) center/100% 1px no-repeat,
+    linear-gradient(currentColor,currentColor) center/1px 100% no-repeat;
+}
+.foot-right { display: flex; gap: 18px; }
+.foot-right a:hover { color: var(--pink); }
+
+/* ══════════ LOADER ══════════ */
+#loader {
+  position: fixed; inset: 0; z-index: 999999;
+  overflow: hidden; pointer-events: all;
+}
+.ld-strips {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: row;
+  z-index: 1; pointer-events: none;
+}
+.ls { flex: 1; background: var(--dark); will-change: transform; }
+.loader-content {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  height: 100vh; gap: 0;
+}
+
+/* floating deco in loader */
+.ld-deco { position: absolute; pointer-events: none; }
+.ld-da { bottom: 14%; left: 4%;  width: 110px; opacity: .45; animation: fl-a 4.5s ease-in-out infinite; }
+.ld-db { top: 10%;    right: 6%; width: 130px; opacity: .4;  animation: fl-b 5.5s ease-in-out infinite; }
+.ld-dc { top: 18%;    left: 8%;  width: 90px;  opacity: .3;  animation: fl-c 7s   ease-in-out infinite; }
+.ld-dd { bottom: 18%; right: 5%; width: 70px;  opacity: .4;  animation: fl-a 6s   ease-in-out infinite; }
+
+/* status */
+.ld-status {
+  display: flex; align-items: center; gap: 8px;
+  font-family: "JetBrains Mono",monospace;
+  font-size: 11px; letter-spacing: .3em; color: #444;
+  margin-bottom: 36px;
+}
+.ld-sdot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--pink);
+  animation: blink 1s step-start infinite;
+}
+
+/* big title — letters animate in */
+.ld-title {
+  font-family: "Archivo Black",sans-serif;
+  font-size: clamp(100px,18vw,220px);
+  line-height: .85; letter-spacing: -.02em;
+  color: var(--pink); text-align: center;
+  animation: glitch-hero 5s .7s ease-in-out infinite;
+}
+.ld-title .ll {
+  display: inline-block;
+  opacity: 0; transform: translateY(28px);
+  animation: ll-in .4s ease forwards;
+}
+.ld-title .ll.br { display: block; height: 0; }
+.ll-0{animation-delay:.08s} .ll-1{animation-delay:.15s} .ll-2{animation-delay:.22s}
+.ll-3{animation-delay:.36s} .ll-4{animation-delay:.43s} .ll-5{animation-delay:.50s} .ll-6{animation-delay:.57s}
+@keyframes ll-in { to { opacity:1; transform:translateY(0); } }
+
+/* sub copy */
+.ld-sub {
+  font-family: "Noto Sans JP",sans-serif;
+  font-size: 14px; font-weight: 700; letter-spacing: .05em;
+  color: #444; margin-top: 28px;
+  opacity: 0; animation: ld-fade .5s .75s ease forwards;
+}
+@keyframes ld-fade { to { opacity:1; } }
+
+/* progress */
+.ld-bar-wrap {
+  width: min(460px, 68vw); height: 2px;
+  background: #1e1e1e; border-radius: 1px;
+  margin-top: 30px; overflow: hidden;
+  opacity: 0; animation: ld-fade .4s .9s ease forwards;
+}
+.ld-bar {
+  height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--teal), var(--pink));
+  transition: width .05s linear;
+}
+.ld-num {
+  font-family: "JetBrains Mono",monospace;
+  font-size: 11px; letter-spacing: .16em; color: #333;
+  margin-top: 10px;
+  opacity: 0; animation: ld-fade .4s .9s ease forwards;
+}
+
+/* ══════════ CURSOR TRAIL ══════════ */
+.trail-dot {
+  position: fixed;
+  width: 5px; height: 5px; border-radius: 50%;
+  pointer-events: none; z-index: 9994;
+  transform: translate(-50%,-50%);
+  animation: trail-fade .6s ease forwards;
+}
+@keyframes trail-fade {
+  0%   { opacity: .8; transform: translate(-50%,-50%) scale(1); }
+  100% { opacity: 0;  transform: translate(-50%,-50%) scale(.1); }
+}
+
+/* ══════════ CLICK GLITCH ══════════ */
+@keyframes glitch-intense {
+  0%,100% { transform: none; text-shadow: none; }
+  15% { transform: skewX(-3deg) translateX(-12px);
+        text-shadow:  9px 0 0 rgba(34,196,182,.85), -9px 0 0 rgba(255,210,51,.85); }
+  35% { transform: skewX(2.5deg) translateX(12px);
+        text-shadow: -7px 0 0 rgba(34,196,182,.7),   7px 0 0 rgba(255,210,51,.7); }
+  55% { transform: skewX(-4deg) translateX(-8px);
+        text-shadow: 11px 0 0 rgba(255,41,135,.8), -11px 0 0 rgba(34,196,182,.8); }
+  75% { transform: skewX(1.5deg) translateX(5px); text-shadow: none; }
+}
+@keyframes tremor {
+  0%,100% { transform: none; }
+  12% { transform: translateX(-8px) skewX(-2deg); text-shadow: 10px 0 0 var(--pink); }
+  28% { transform: translateX(8px)  skewX(2deg);  text-shadow:-10px 0 0 var(--teal); }
+  44% { transform: translateX(-5px) skewX(-1deg); text-shadow:  8px 0 0 var(--yel); }
+  62% { transform: translateX(7px)  skewX(1.5deg);text-shadow: -8px 0 0 var(--pink); }
+  80% { transform: translateX(-4px); }
+}
+@keyframes fly-away {
+  0%   { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
+  18%  { transform: translate(28px,-22px) rotate(6deg) scale(1.06); opacity: 1; }
+  100% { transform: translate(-60px,-115vh) rotate(-28deg) scale(0.08); opacity: 0; }
+}
+@keyframes fly-back {
+  0%   { opacity: 0; transform: translateY(35px) scale(0.82); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* ══════════ SECRET OVERLAY ══════════ */
+@keyframes psycho-flash {
+  0%   { opacity: 0; }
+  12%  { opacity: 1; background: rgba(255,41,135,.55); }
+  28%  { background: rgba(34,196,182,.55); }
+  44%  { background: rgba(255,210,51,.55); }
+  60%  { background: rgba(255,41,135,.35); }
+  80%  { background: rgba(34,196,182,.2); }
+  100% { opacity: 0; }
+}
+.psycho-layer {
+  position: fixed; inset: 0; z-index: 99997;
+  pointer-events: none;
+  animation: psycho-flash .9s ease forwards;
+}
+@keyframes secret-bg-drift {
+  0%,100% { background-position: 0% 50%; }
+  50%     { background-position: 100% 50%; }
+}
+@keyframes secret-bar-wipe {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes secret-badge-pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(255,210,51,.7); }
+  50%     { box-shadow: 0 0 0 10px rgba(255,210,51,0); }
+}
+@keyframes secret-heading-drop {
+  0%   { opacity:0; transform: translateY(60px) skewX(-10deg); letter-spacing: .5em; }
+  65%  { opacity:1; transform: translateY(-8px) skewX(2deg); }
+  100% { opacity:1; transform: none; }
+}
+#secret-overlay {
+  position: fixed; inset: 0; z-index: 99998;
+  background: #060606;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .5s ease;
+  overflow: hidden;
+}
+#secret-overlay::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 15% 55%, rgba(255,41,135,.22) 0%, transparent 55%),
+              radial-gradient(ellipse at 85% 38%, rgba(34,196,182,.18) 0%, transparent 50%),
+              radial-gradient(ellipse at 55% 85%, rgba(255,210,51,.14) 0%, transparent 48%);
+  background-size: 200% 200%;
+  animation: secret-bg-drift 9s ease-in-out infinite;
+  pointer-events: none;
+}
+#secret-overlay.open { opacity: 1; pointer-events: all; }
+.secret-deco-bar {
+  position: absolute; height: 3px; left: 0; right: 0;
+  transform-origin: left center;
+}
+.secret-deco-bar:nth-child(1) {
+  top: 0;
+  background: linear-gradient(90deg, var(--pink), var(--teal), var(--yel));
+  animation: secret-bar-wipe .55s cubic-bezier(.4,0,.2,1) .3s both;
+}
+.secret-deco-bar:nth-child(2) {
+  bottom: 0;
+  background: linear-gradient(90deg, var(--yel), var(--teal), var(--pink));
+  transform-origin: right center;
+  animation: secret-bar-wipe .55s cubic-bezier(.4,0,.2,1) .5s both;
+}
+.secret-inner {
+  position: relative; z-index: 1;
+  width: min(700px, 92vw);
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+  transform: translateY(36px);
+  transition: transform .6s cubic-bezier(.2,0,.4,1);
+}
+#secret-overlay.open .secret-inner { transform: none; }
+.secret-badge {
+  display: inline-block;
+  font-family: "JetBrains Mono",monospace;
+  font-size: 9.5px; letter-spacing: .34em; color: var(--yel);
+  border: 1px solid rgba(255,210,51,.6); border-radius: 999px;
+  padding: 5px 20px; margin-bottom: 38px;
+  animation: secret-badge-pulse 2s ease infinite, blink 1.6s step-start infinite;
+}
+.secret-heading {
+  font-family: "Archivo Black",sans-serif;
+  font-size: clamp(72px,14vw,130px);
+  line-height: .82; color: var(--pink);
+  margin-top: 24px; margin-bottom: 8px;
+  letter-spacing: .03em;
+  animation: glitch-hero 6s ease-in-out infinite;
+}
+.secret-heading-sub {
+  display: block;
+  font-family: "JetBrains Mono",monospace;
+  font-size: clamp(14px,2.8vw,22px);
+  letter-spacing: .22em; color: rgba(255,255,255,.55);
+  margin-bottom: 32px;
+}
+.secret-msg {
+  font-family: "Noto Sans JP",sans-serif;
+  font-size: 13px; font-weight: 700; line-height: 2.1;
+  color: #484848; margin-bottom: 44px;
+}
+.secret-card {
+  width: 100%;
+  display: block; text-decoration: none;
+  background: #0e0e0e; border: 1px solid #1e1e1e;
+  border-radius: 20px; padding: 30px 36px 26px;
+  text-align: left; margin-bottom: 38px;
+  position: relative; overflow: hidden;
+  transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+.secret-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(255,41,135,.5);
+  box-shadow: 0 0 40px rgba(255,41,135,.2), 0 0 80px rgba(255,41,135,.06);
+}
+.secret-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--pink), var(--teal), var(--yel));
+}
+.secret-card::after {
+  content: '↗';
+  position: absolute; top: 26px; right: 30px;
+  font-family: sans-serif; font-size: 24px; color: #2a2a2a;
+  transition: color .25s, transform .25s;
+}
+.secret-card:hover::after { color: var(--pink); transform: translate(4px,-4px); }
+.secret-card-label {
+  display: block;
+  font-family: "JetBrains Mono",monospace;
+  font-size: 9px; letter-spacing: .3em; color: var(--pink);
+  margin-bottom: 16px;
+}
+.secret-card-title {
+  font-family: "Noto Sans JP",sans-serif;
+  font-size: 20px; font-weight: 700; color: #e6dece;
+  line-height: 1.58; margin-bottom: 18px;
+  padding-right: 44px;
+}
+.secret-card-meta {
+  font-family: "JetBrains Mono",monospace;
+  font-size: 10px; color: #303030; letter-spacing: .1em;
+  display: flex; gap: 20px; flex-wrap: wrap;
+}
+.secret-close {
+  font-family: "JetBrains Mono",monospace;
+  font-size: 11px; letter-spacing: .22em; color: #303030;
+  background: none; border: 1px solid #1e1e1e;
+  border-radius: 999px; padding: 13px 36px;
+  cursor: none; transition: border-color .25s, color .25s, box-shadow .25s;
+}
+.secret-close:hover {
+  border-color: var(--pink); color: var(--pink);
+  box-shadow: 0 0 18px rgba(255,41,135,.22);
+}
+
+/* ══════════ NADENADE BUBBLE ══════════ */
+.nadenade-bubble {
+  position: fixed;
+  top: 120px;
+  right: clamp(60px, 24vw, 360px);
+  background: var(--yel);
+  color: var(--ink);
+  font-family: "Noto Sans JP", sans-serif;
+  font-size: 16px; font-weight: 900;
+  padding: 10px 20px;
+  border-radius: 16px 16px 4px 16px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.88);
+  transition: opacity .2s ease, transform .2s ease;
+  white-space: nowrap;
+  z-index: 600;
+  letter-spacing: .04em;
+}
+.nadenade-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -10px; right: 18px;
+  width: 0; height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 12px solid var(--yel);
+}
+.nadenade-bubble.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.secret-toast {
+  position: fixed; bottom: 32px; left: 50%;
+  transform: translateX(-50%);
+  font-family: "JetBrains Mono",monospace;
+  font-size: 10.5px; letter-spacing: .18em;
+  background: var(--yel); color: var(--ink);
+  padding: 11px 26px; border-radius: 999px;
+  z-index: 99999; white-space: nowrap;
+  animation: toast-in .4s ease;
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(14px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ══════════ SCROLL REVEAL ══════════ */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .65s ease, transform .65s ease; }
+.reveal.on { opacity: 1; transform: none; }
+.d1s{transition-delay:.1s} .d2s{transition-delay:.2s}
+.d3s{transition-delay:.3s} .d4s{transition-delay:.4s}
+
+
+/* ══════════ HAMBURGER ══════════ */
+.nav-ham {
+  display: none;
+  flex-direction: column; justify-content: center; gap: 5px;
+  background: none; border: none;
+  cursor: pointer;
+  padding: 6px 4px; -webkit-tap-highlight-color: transparent;
+  z-index: 501;
+}
+.nav-ham span {
+  display: block; width: 22px; height: 2px;
+  background: var(--ink); border-radius: 1px;
+  transition: transform .22s ease, opacity .18s ease;
+}
+.nav-ham.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-ham.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.nav-ham.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ══════════ RESPONSIVE ══════════ */
+/* ─ Tablet ─ */
+@media (max-width: 900px) {
+  .page, .nav { padding-left: 28px; padding-right: 28px; }
+  .thinking-inner { padding: 48px 28px 0; }
+  .thinking-footer { padding-left: 28px; padding-right: 28px; }
+  .hero-portrait  { position: relative; width: 80%; margin: 28px auto 0; right: auto; }
+  .about-wrap, .projects-grid, .contact-grid { margin-left: 0; }
+  .sec-num, .sec-rule { display: none; }
+  .sec-head { margin-left: 0; }
+  .about-wrap { grid-template-columns: 1fr; }
+  .projects-grid { grid-template-columns: repeat(2,1fr); }
+  .contact-grid { grid-template-columns: 1fr; }
+  .think-scroll-outer { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .think-track { animation: none; padding: 4px 28px 28px; gap: 14px; }
+  .think-card { width: 260px; padding: 14px 14px 22px 56px; }
+  .think-card[aria-hidden="true"] { display: none; }
+  .deco, .vert-tag, .plus-row { display: none; }
+  .hero-title { font-size: 80px; }
+}
+
+/* ─ Touch / no-hover ─ */
+@media (hover: none) {
+  .cursor { display: none; }
+  body { cursor: auto; }
+  a, button, .think-card, .contact-btn, .think-more { cursor: pointer; }
+}
+
+/* ─ Mobile (≤ 600px) ─ */
+@media (max-width: 600px) {
+  /* layout */
+  .page, .nav { padding-left: 18px; padding-right: 18px; }
+
+  /* nav: hamburger */
+  .nav { height: 52px; }
+  .nav-dot { display: none; }
+  .nav-ham { display: flex; }
+  .nav-links {
+    position: fixed; top: 52px; left: 0; right: 0;
+    background: rgba(246,239,222,.97);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    flex-direction: column; align-items: flex-start; gap: 0;
+    border-bottom: 1px solid rgba(26,26,26,.1);
+    padding: 0 18px;
+    max-height: 0; overflow: hidden;
+    transition: max-height .38s cubic-bezier(.4,0,.2,1), padding .38s ease;
+    z-index: 499;
+  }
+  .nav-links.open { max-height: 360px; padding: 20px 18px 28px; }
+  .nav-links a {
+    font-size: 15px; letter-spacing: .12em; font-weight: 600;
+    padding: 13px 0; border-bottom: 1px solid rgba(26,26,26,.07);
+    width: 100%; display: block;
+  }
+
+  /* hero */
+  .hero { padding: 28px 0 36px; min-height: auto; }
+  .hero-title { font-size: clamp(72px, 19vw, 96px); }
+  .hero-sub-jp { font-size: 15px; margin: 14px 0 7px; }
+  .hero-sub-en { font-size: 9.5px; letter-spacing: .12em; margin-bottom: 18px; }
+  .status-tag  { font-size: 9px; letter-spacing: .16em; }
+  .hero-portrait {
+    position: relative; right: auto; top: auto;
+    width: calc(100% + 36px); margin: 24px -18px 0;
+    max-width: none;
+  }
+  .hero-portrait .yellow-c { width: 88%; right: -4px; top: -12px; }
+  .nadenade-bubble { top: auto; bottom: 80px; right: 20px; font-size: 13px; padding: 8px 14px; }
+  .hero-cta { flex-direction: column; gap: 10px; }
+  .btn { width: 100%; justify-content: center; font-size: 13px; padding: 13px 20px; }
+  .dot-row { margin-top: 16px; gap: 8px; }
+  .dot-row span { width: 7px; height: 7px; }
+
+  /* sections */
+  .section { padding: 36px 0 10px; }
+  .sec-head { margin: 0 0 16px; }
+  .sec-title { font-size: 36px; }
+  .about-wrap { gap: 22px; padding-bottom: 36px; }
+  .about-copy { font-size: 13.5px; }
+
+  /* projects: keep 2-col on mobile */
+  .projects-grid { gap: 12px; padding-bottom: 36px; }
+  .proj-meta { flex-direction: column; align-items: flex-start; gap: 4px; }
+
+  /* thinking */
+  .thinking-inner { padding: 32px 18px 0; }
+  .thinking-footer { padding: 0 18px 36px; justify-content: center; }
+  .think-card { width: 220px; padding: 10px 10px 14px 44px; }
+  .think-track { padding: 4px 18px 24px; }
+
+  /* contact */
+  .contact-grid { padding-bottom: 36px; }
+  .contact-btn { font-size: 14px; padding: 15px 18px; }
+
+  /* footer */
+  footer { flex-direction: column; align-items: flex-start; gap: 14px; padding: 22px 0 32px; }
+
+  /* secret overlay */
+  .secret-inner { width: 96vw; }
+  .secret-heading { font-size: clamp(50px, 14vw, 80px); }
+  .secret-heading-sub { font-size: 12.5px; letter-spacing: .15em; margin-bottom: 22px; }
+  .secret-msg { font-size: 12.5px; margin-bottom: 30px; }
+  .secret-badge { margin-bottom: 26px; }
+  .secret-card { padding: 20px 18px 16px; border-radius: 14px; }
+  .secret-card-title { font-size: 16px; padding-right: 24px; }
+  .secret-card-meta { font-size: 9px; gap: 12px; }
+  .secret-close { padding: 11px 28px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader" aria-hidden="true">
+  <img class="ld-deco ld-da" src="assets/04_pink_bars.png"    alt="" />
+  <img class="ld-deco ld-db" src="assets/12_yellow_zigzag.png" alt="" />
+  <img class="ld-deco ld-dc" src="assets/06_teal_checker.png"  alt="" />
+  <img class="ld-deco ld-dd" src="assets/09_pink_halftone.png" alt="" />
+  <div class="loader-content">
+    <div class="ld-status"><span class="ld-sdot"></span>LOADING</div>
+    <h2 class="ld-title">
+      <span class="ll ll-0">I</span><span class="ll ll-1">T</span><span class="ll ll-2">O</span>
+      <span class="ll br"></span>
+      <span class="ll ll-3">Y</span><span class="ll ll-4">U</span><span class="ll ll-5">K</span><span class="ll ll-6">I</span>
+    </h2>
+    <p class="ld-sub">考えすぎることを仕事にしたい</p>
+    <div class="ld-bar-wrap"><div class="ld-bar" id="ldBar"></div></div>
+    <div class="ld-num" id="ldNum">000</div>
+  </div>
+  <div class="ld-strips">
+    <div class="ls"></div><div class="ls"></div><div class="ls"></div><div class="ls"></div>
+    <div class="ls"></div><div class="ls"></div><div class="ls"></div><div class="ls"></div>
+    <div class="ls"></div><div class="ls"></div><div class="ls"></div><div class="ls"></div>
+  </div>
+</div>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<div class="nav-wrap">
+  <nav class="nav" aria-label="primary">
+    <a class="logo" href="#">ITO YUKI</a>
+    <div class="nav-links" id="navLinks">
+      <a href="#about">ABOUT</a>
+      <a href="#projects">PROJECTS</a>
+      <a href="#thinking">THINKING</a>
+      <a href="#contact">CONTACT</a>
+      <span class="nav-dot" aria-hidden="true"></span>
+    </div>
+    <button class="nav-ham" id="navHam" aria-label="メニューを開く" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+</div>
+
+<!-- HERO -->
+<div class="page">
+  <section class="hero">
+    <div class="plus-row" aria-hidden="true">+ + + + +<br>+ + + +</div>
+    <div class="vert-tag"  aria-hidden="true">OVERTHINKING IS MY JOB.</div>
+
+    <img class="deco checker-top fl-c" src="assets/06_teal_checker.png"   alt="" />
+    <img class="deco zigzag       fl-b" src="assets/12_yellow_zigzag.png" alt="" />
+    <img class="deco wavy         fl-a" src="assets/05_pink_wavy.png"     alt="" />
+    <img class="deco dots-grid    fl-b" src="assets/07_black_dots.png"    alt="" />
+    <img class="deco pink-half    fl-c" src="assets/09_pink_halftone.png" alt="" />
+    <img class="deco teal-dot     fl-a" src="assets/10_teal_dotted.png"   alt="" />
+
+    <div class="status-tag">
+      <span class="status-dot"></span>STATUS: ACTIVE
+    </div>
+
+    <h1 class="hero-title">ITO<br>YUKI</h1>
+    <p class="hero-sub-jp">考えすぎることを仕事にしたい</p>
+    <p class="hero-sub-en">Research&nbsp;/&nbsp;Creative&nbsp;/&nbsp;System Design</p>
+
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#projects">
+        Projects
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12L12 4M12 4H6M12 4V10"/></svg>
+      </a>
+      <a class="btn btn-ghost" href="#contact">
+        Contact
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12L12 4M12 4H6M12 4V10"/></svg>
+      </a>
+    </div>
+
+    <div class="dot-row" aria-hidden="true">
+      <span class="d1"></span><span class="d2"></span><span class="d3"></span>
+      <span class="d4"></span><span class="d5"></span>
+    </div>
+
+    <div class="hero-portrait" aria-hidden="true">
+      <img class="yellow-c" src="assets/02_yellow_circle.png" alt="" />
+      <img class="person"   src="assets/01_portrait.png" alt="ITO YUKI portrait" />
+      <div class="nadenade-bubble" id="nadenadeBubble">なよっ</div>
+    </div>
+
+    <img class="deco pink-bars  fl-a" src="assets/04_pink_bars.png"  alt="" />
+    <img class="deco pink-cross fl-c" src="assets/08_pink_cross.png" alt="" />
+    <img class="deco pink-s     fl-b" src="assets/18_pink_s.png"     alt="" />
+  </section>
+</div>
+
+<!-- pink marquee -->
+<div class="mq pink" aria-hidden="true">
+  <div class="mq-inner">
+    <span>RESEARCH &nbsp;·&nbsp; CREATIVE &nbsp;·&nbsp; SYSTEM DESIGN &nbsp;·&nbsp; OVERTHINKING &nbsp;·&nbsp; RESEARCH &nbsp;·&nbsp; CREATIVE &nbsp;·&nbsp; SYSTEM DESIGN &nbsp;·&nbsp; OVERTHINKING &nbsp;·&nbsp; </span>
+    <span>RESEARCH &nbsp;·&nbsp; CREATIVE &nbsp;·&nbsp; SYSTEM DESIGN &nbsp;·&nbsp; OVERTHINKING &nbsp;·&nbsp; RESEARCH &nbsp;·&nbsp; CREATIVE &nbsp;·&nbsp; SYSTEM DESIGN &nbsp;·&nbsp; OVERTHINKING &nbsp;·&nbsp; </span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div class="page">
+  <section class="section" id="about">
+    <div class="sec-num">01</div>
+    <div class="sec-rule" aria-hidden="true"></div>
+    <div class="sec-head reveal">
+      <h2 class="sec-title">ABOUT</h2>
+    </div>
+    <div class="about-wrap">
+      <div class="about-copy reveal d1s">
+        <span class="about-tag">ABOUT ME</span>
+        <p>従業員の定着に関する研究から始まり、<br>
+        人がワクワクして働ける環境を作りながら、<br>
+        今までにない社会的なインパクトを生み出せる<br>
+        構造をデザインしていきたい人です。</p>
+      </div>
+      <div class="about-card reveal d2s">
+        <img src="assets/13_about_card.png" alt="abstract collage" />
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- PROJECTS -->
+<div class="page">
+  <section class="section" id="projects">
+    <div class="sec-num">02</div>
+    <div class="sec-rule" aria-hidden="true"></div>
+    <div class="sec-head reveal">
+      <h2 class="sec-title">PROJECTS</h2>
+    </div>
+    <div class="projects-grid">
+      <a class="proj reveal d1s" href="#">
+        <div class="proj-img"><img src="assets/14_research.png" alt="Research" /></div>
+        <div class="proj-meta">
+          <div><span class="proj-label">01 / WORK</span><span class="proj-name">Research</span></div>
+          <span class="proj-arrow">↗</span>
+        </div>
+      </a>
+      <a class="proj reveal d2s" href="#">
+        <div class="proj-img"><img src="assets/15_automation.png" alt="Automation" /></div>
+        <div class="proj-meta">
+          <div><span class="proj-label">02 / WORK</span><span class="proj-name">Automation</span></div>
+          <span class="proj-arrow">↗</span>
+        </div>
+      </a>
+      <a class="proj reveal d3s" href="#">
+        <div class="proj-img"><img src="assets/16_video.png" alt="Video / Media" /></div>
+        <div class="proj-meta">
+          <div><span class="proj-label">03 / WORK</span><span class="proj-name">Video / Media</span></div>
+          <span class="proj-arrow">↗</span>
+        </div>
+      </a>
+      <a class="proj reveal d4s" href="#">
+        <div class="proj-img"><img src="assets/17_community.png" alt="Community Design" /></div>
+        <div class="proj-meta">
+          <div><span class="proj-label">04 / WORK</span><span class="proj-name">Community Design</span></div>
+          <span class="proj-arrow">↗</span>
+        </div>
+      </a>
+    </div>
+  </section>
+</div>
+
+<!-- THINKING (dark / horizontal scroll) -->
+<section class="thinking-section" id="thinking">
+  <div class="thinking-inner">
+    <div class="sec-num">03</div>
+    <div class="sec-rule" aria-hidden="true"></div>
+    <div class="sec-head reveal">
+      <h2 class="sec-title">THINKING</h2>
+    </div>
+  </div>
+
+  <div class="think-scroll-outer">
+    <div class="think-track">
+      <!-- set 1 -->
+      <a class="think-card" href="https://note.com/ito_teki_na/n/n835549488979" target="_blank" rel="noopener">
+        <span class="tc-label">01 · NOTE</span>
+        <p class="tc-title">AIが全部作る時代に、私たちは何を作るのか？</p>
+        <div class="tc-meta"><span>2026.04.18</span><span>♥ 4</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/ne9870b7a77b0" target="_blank" rel="noopener">
+        <span class="tc-label">02 · NOTE</span>
+        <p class="tc-title">コレクティブ・インパクトを考えよう</p>
+        <div class="tc-meta"><span>2026.04.11</span><span>♥ 5</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/n02cde1ea3c2f" target="_blank" rel="noopener">
+        <span class="tc-label">03 · NOTE</span>
+        <p class="tc-title">Geminiに丸投げで自分専用のChrome拡張機能を作る方法</p>
+        <div class="tc-meta"><span>2026.02.08</span><span>♥ 15</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/n3dbd0a07412a" target="_blank" rel="noopener">
+        <span class="tc-label">04 · NOTE</span>
+        <p class="tc-title">【コピペだけ】LINEスタンプの企画から作成まで半自動化プロンプト</p>
+        <div class="tc-meta"><span>2025.06.01</span><span>♥ 45</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/n9e4e32a9f3dd" target="_blank" rel="noopener">
+        <span class="tc-label">05 · NOTE</span>
+        <p class="tc-title">2024年中にやりたい100のこと</p>
+        <div class="tc-meta"><span>2024.01.29</span><span>♥ 7</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/n5f9960b4fc52" target="_blank" rel="noopener">
+        <span class="tc-label">06 · NOTE</span>
+        <p class="tc-title">心のストレッチ</p>
+        <div class="tc-meta"><span>2023.10.17</span><span>♥ 10</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/na39cd052733d" target="_blank" rel="noopener">
+        <span class="tc-label">07 · NOTE</span>
+        <p class="tc-title">韻豆GPT</p>
+        <div class="tc-meta"><span>2023.06.03</span><span>♥ 41</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/n8e8479e2c3c8" target="_blank" rel="noopener">
+        <span class="tc-label">08 · NOTE</span>
+        <p class="tc-title">『自立』と『自律』は似て非なるモノらしい</p>
+        <div class="tc-meta"><span>2023.05.16</span><span>♥ 7</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/n3cf595e98b7a" target="_blank" rel="noopener">
+        <span class="tc-label">09 · NOTE</span>
+        <p class="tc-title">学歴は機能しすぎて機能していない？</p>
+        <div class="tc-meta"><span>2023.05.08</span><span>♥ 22</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/n1f655464c5b6" target="_blank" rel="noopener">
+        <span class="tc-label">10 · NOTE</span>
+        <p class="tc-title">自治会活動が大学院生に教えてくれたこと</p>
+        <div class="tc-meta"><span>2023.03.13</span><span>♥ 13</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <!-- set 2 (seamless loop duplicate) -->
+      <a class="think-card" href="https://note.com/ito_teki_na/n/n835549488979" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
+        <span class="tc-label">01 · NOTE</span>
+        <p class="tc-title">AIが全部作る時代に、私たちは何を作るのか？</p>
+        <div class="tc-meta"><span>2026.04.18</span><span>♥ 4</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/ne9870b7a77b0" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
+        <span class="tc-label">02 · NOTE</span>
+        <p class="tc-title">コレクティブ・インパクトを考えよう</p>
+        <div class="tc-meta"><span>2026.04.11</span><span>♥ 5</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/n02cde1ea3c2f" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
+        <span class="tc-label">03 · NOTE</span>
+        <p class="tc-title">Geminiに丸投げで自分専用のChrome拡張機能を作る方法</p>
+        <div class="tc-meta"><span>2026.02.08</span><span>♥ 15</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/n3dbd0a07412a" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
+        <span class="tc-label">04 · NOTE</span>
+        <p class="tc-title">【コピペだけ】LINEスタンプの企画から作成まで半自動化プロンプト</p>
+        <div class="tc-meta"><span>2025.06.01</span><span>♥ 45</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/n9e4e32a9f3dd" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
+        <span class="tc-label">05 · NOTE</span>
+        <p class="tc-title">2024年中にやりたい100のこと</p>
+        <div class="tc-meta"><span>2024.01.29</span><span>♥ 7</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/n5f9960b4fc52" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
+        <span class="tc-label">06 · NOTE</span>
+        <p class="tc-title">心のストレッチ</p>
+        <div class="tc-meta"><span>2023.10.17</span><span>♥ 10</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/na39cd052733d" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
+        <span class="tc-label">07 · NOTE</span>
+        <p class="tc-title">韻豆GPT</p>
+        <div class="tc-meta"><span>2023.06.03</span><span>♥ 41</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/n8e8479e2c3c8" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
+        <span class="tc-label">08 · NOTE</span>
+        <p class="tc-title">『自立』と『自律』は似て非なるモノらしい</p>
+        <div class="tc-meta"><span>2023.05.16</span><span>♥ 7</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/n3cf595e98b7a" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
+        <span class="tc-label">09 · NOTE</span>
+        <p class="tc-title">学歴は機能しすぎて機能していない？</p>
+        <div class="tc-meta"><span>2023.05.08</span><span>♥ 22</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+      <a class="think-card" href="https://note.com/ito_teki_na/n/n1f655464c5b6" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">
+        <span class="tc-label">10 · NOTE</span>
+        <p class="tc-title">自治会活動が大学院生に教えてくれたこと</p>
+        <div class="tc-meta"><span>2023.03.13</span><span>♥ 13</span></div>
+        <span class="tc-arr">↗</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="thinking-footer">
+    <a class="think-more" href="https://note.com/ito_teki_na" target="_blank" rel="noopener">
+      すべての記事を見る ↗
+    </a>
+  </div>
+</section>
+
+<!-- yellow marquee -->
+<div class="mq yel" aria-hidden="true">
+  <div class="mq-inner">
+    <span>CONTACT &nbsp;·&nbsp; GET IN TOUCH &nbsp;·&nbsp; HELLO &nbsp;·&nbsp; LET'S WORK &nbsp;·&nbsp; CONTACT &nbsp;·&nbsp; GET IN TOUCH &nbsp;·&nbsp; HELLO &nbsp;·&nbsp; LET'S WORK &nbsp;·&nbsp; </span>
+    <span>CONTACT &nbsp;·&nbsp; GET IN TOUCH &nbsp;·&nbsp; HELLO &nbsp;·&nbsp; LET'S WORK &nbsp;·&nbsp; CONTACT &nbsp;·&nbsp; GET IN TOUCH &nbsp;·&nbsp; HELLO &nbsp;·&nbsp; LET'S WORK &nbsp;·&nbsp; </span>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<div class="page">
+  <section class="section" id="contact">
+    <div class="sec-num">04</div>
+    <div class="sec-rule" aria-hidden="true"></div>
+    <div class="sec-head reveal">
+      <h2 class="sec-title">CONTACT</h2>
+    </div>
+    <div class="contact-grid">
+      <a class="contact-btn reveal d1s" href="mailto:ken9.and.keq@gmail.com">
+        <img class="icon" src="assets/26_mail.png" alt="" /><span>Mail</span>
+      </a>
+      <a class="contact-btn reveal d2s" href="https://x.com/ninjin_mushitai?s=21" target="_blank" rel="noopener">
+        <img class="icon" src="assets/27_x.png" alt="" /><span>X</span>
+      </a>
+      <a class="contact-btn reveal d3s" href="https://www.instagram.com/it.o.o_umai?igsh=aDAxZmc4Zzhvdmt6&utm_source=qr" target="_blank" rel="noopener">
+        <img class="icon" src="assets/28_instagram.png" alt="" /><span>Instagram</span>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-left">
+      <span class="globe" aria-hidden="true"></span>
+      © ITO YUKI
+    </div>
+    <div class="foot-right">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* cursor with lerp lag */
+const cur = document.getElementById('cursor');
+let mx = 0, my = 0, cx = 0, cy = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function loop() {
+  cx += (mx - cx) * 0.16;
+  cy += (my - cy) * 0.16;
+  cur.style.left = cx + 'px';
+  cur.style.top  = cy + 'px';
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a, button, .think-card').forEach(el => {
+  el.addEventListener('mouseenter', () => cur.classList.add('hover'));
+  el.addEventListener('mouseleave', () => cur.classList.remove('hover'));
+});
+
+/* ── loader ── */
+(function () {
+  const loader  = document.getElementById('loader');
+  const barEl   = document.getElementById('ldBar');
+  const numEl   = document.getElementById('ldNum');
+  const content = loader.querySelector('.loader-content');
+  const strips  = Array.from(loader.querySelectorAll('.ls'));
+
+  document.body.style.overflow = 'hidden';
+
+  function easeInOut(t) { return t < .5 ? 2*t*t : -1+(4-2*t)*t; }
+
+  const DELAY = 750;   // wait for letter animations
+  const DUR   = 1900;  // counter duration ms
+  let t0 = null;
+
+  function tick(ts) {
+    if (!t0) t0 = ts;
+    const t = Math.min((ts - t0) / DUR, 1);
+    const v = Math.floor(easeInOut(t) * 100);
+    numEl.textContent = String(v).padStart(3, '0');
+    barEl.style.width = v + '%';
+    t < 1 ? requestAnimationFrame(tick) : doStrobe();
+  }
+
+  setTimeout(() => requestAnimationFrame(tick), DELAY);
+
+  const STROBE = ['#ff2987','#22c4b6','#ffd233','#f6efde','#111'];
+  function doStrobe() {
+    content.style.transition = 'opacity .12s';
+    content.style.opacity    = '0';
+    let i = 0;
+    function flash() {
+      if (i < STROBE.length) {
+        strips.forEach(s => s.style.background = STROBE[i++]);
+        setTimeout(flash, 65);
+      } else {
+        strips.forEach(s => s.style.background = '');
+        doExit();
+      }
+    }
+    setTimeout(flash, 100);
+  }
+
+  function doExit() {
+    strips.forEach((s, i) => {
+      const dir = i % 2 === 0 ? '-105%' : '105%';
+      s.style.transition = `transform .54s cubic-bezier(.76,0,.24,1) ${i * .042}s`;
+      s.style.transform  = `translateY(${dir})`;
+    });
+    setTimeout(() => {
+      loader.style.display = 'none';
+      document.body.style.overflow = '';
+      initReveal();
+    }, 820);
+  }
+
+  function initReveal() {
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('on'); obs.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+  }
+})();
+
+/* ── D: cursor trail ── */
+let lastTrail = 0;
+document.addEventListener('mousemove', e => {
+  const now = Date.now();
+  if (now - lastTrail < 38) return;
+  lastTrail = now;
+  const dot = document.createElement('div');
+  dot.className = 'trail-dot';
+  dot.style.left = e.clientX + 'px';
+  dot.style.top  = e.clientY + 'px';
+  const cols = ['#ff2987','#22c4b6','#ffd233'];
+  dot.style.background = cols[Math.floor(Math.random() * cols.length)];
+  document.body.appendChild(dot);
+  setTimeout(() => dot.remove(), 620);
+});
+
+/* ── C: click glitch on ITO YUKI ── */
+const heroTitle = document.querySelector('.hero-title');
+let glitchLv = 0, glitchReset = null, glitchFlying = false;
+if (heroTitle) {
+  heroTitle.addEventListener('click', () => {
+    if (glitchFlying) return;
+    clearTimeout(glitchReset);
+    glitchLv++;
+    const anims = [
+      '',
+      'glitch-hero 3s ease-in-out infinite',
+      'glitch-hero 1.2s ease-in-out infinite',
+      'glitch-intense .55s ease-in-out infinite',
+      'glitch-intense .22s ease-in-out infinite',
+      'tremor .18s ease-in-out infinite',
+    ];
+    if (glitchLv <= 5) {
+      heroTitle.style.animation = anims[glitchLv];
+      glitchReset = setTimeout(() => { glitchLv = 0; heroTitle.style.animation = ''; }, 4500);
+    } else {
+      glitchFlying = true;
+      heroTitle.style.animation = 'fly-away .95s cubic-bezier(.4,0,.6,1) forwards';
+      glitchReset = setTimeout(() => {
+        heroTitle.style.animation = 'fly-back .65s cubic-bezier(.2,0,.4,1) forwards';
+        setTimeout(() => {
+          glitchFlying = false; glitchLv = 0; heroTitle.style.animation = '';
+        }, 660);
+      }, 1700);
+    }
+  });
+}
+
+/* ── portrait nadenade ── */
+(function () {
+  const person = document.querySelector('.hero-portrait .person');
+  const bubble = document.getElementById('nadenadeBubble');
+  if (!person || !bubble) return;
+  let moveCount = 0, hideTimer = null, cooldown = false;
+  const SAYINGS = ['なよっ', 'やめてっ', 'もう…', 'さわらないで', 'っ…'];
+  let sayIdx = 0;
+  function showBubble() {
+    if (cooldown) return;
+    clearTimeout(hideTimer);
+    bubble.textContent = SAYINGS[sayIdx % SAYINGS.length];
+    bubble.classList.add('show');
+    hideTimer = setTimeout(() => {
+      bubble.classList.remove('show');
+      sayIdx++;
+      moveCount = 0;
+      cooldown = true;
+      setTimeout(() => { cooldown = false; }, 900);
+    }, 1200);
+  }
+  person.addEventListener('mousemove', () => {
+    if (cooldown) return;
+    moveCount++;
+    if (moveCount >= 5) { showBubble(); moveCount = 0; }
+  });
+  person.addEventListener('mouseleave', () => { moveCount = 0; });
+  /* touch: タップするたびに反応 */
+  person.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    showBubble();
+  }, { passive: false });
+})();
+
+/* ── project cards: 準備中やねん ── */
+(function () {
+  const bubble = document.getElementById('nadenadeBubble');
+  if (!bubble) return;
+  const LINES = ['準備中やねん', 'もうちょっとやねん', 'まだやねん', 'ちょっと待ってて', '絶賛制作中やねん'];
+  let idx = 0, hideTimer = null;
+  document.querySelectorAll('.proj').forEach(card => {
+    card.addEventListener('click', e => {
+      e.preventDefault();
+      clearTimeout(hideTimer);
+      bubble.textContent = LINES[idx % LINES.length];
+      idx++;
+      bubble.classList.add('show');
+      hideTimer = setTimeout(() => bubble.classList.remove('show'), 2200);
+    });
+  });
+})();
+
+/* ── nav hamburger ── */
+(function () {
+  const ham  = document.getElementById('navHam');
+  const menu = document.getElementById('navLinks');
+  if (!ham || !menu) return;
+  ham.addEventListener('click', () => {
+    const open = menu.classList.toggle('open');
+    ham.classList.toggle('open', open);
+    ham.setAttribute('aria-expanded', open);
+  });
+  menu.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      menu.classList.remove('open');
+      ham.classList.remove('open');
+      ham.setAttribute('aria-expanded', 'false');
+    });
+  });
+})();
+
+/* ── B: Konami code ── */
+const KONAMI = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown',
+                'ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+let ki = 0;
+document.addEventListener('keydown', e => {
+  ki = e.key === KONAMI[ki] ? ki + 1 : (e.key === KONAMI[0] ? 1 : 0);
+  if (ki === KONAMI.length) { ki = 0; activateSecret(); }
+});
+
+function activateSecret() {
+  const secretOverlay = document.getElementById('secret-overlay');
+  const flash = document.createElement('div');
+  flash.className = 'psycho-layer';
+  document.body.appendChild(flash);
+  setTimeout(() => flash.remove(), 950);
+  setTimeout(() => {
+    secretOverlay.setAttribute('aria-hidden','false');
+    secretOverlay.classList.add('open');
+  }, 420);
+  const toast = document.createElement('div');
+  toast.className = 'secret-toast';
+  toast.textContent = '↑↑↓↓←→←→BA';
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3200);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const secretOverlay = document.getElementById('secret-overlay');
+  const secretClose   = document.getElementById('secretClose');
+  if (!secretOverlay) return;
+  if (secretClose) {
+    secretClose.addEventListener('click', () => secretOverlay.classList.remove('open'));
+    secretClose.addEventListener('mouseenter', () => cur.classList.add('hover'));
+    secretClose.addEventListener('mouseleave', () => cur.classList.remove('hover'));
+  }
+  secretOverlay.addEventListener('click', e => {
+    if (e.target === secretOverlay) secretOverlay.classList.remove('open');
+  });
+});
+</script>
+
+<!-- SECRET OVERLAY -->
+<div id="secret-overlay" aria-hidden="true">
+  <div class="secret-deco-bar"></div>
+  <div class="secret-deco-bar"></div>
+  <div class="secret-inner">
+    <h2 class="secret-heading">HIDDEN</h2>
+    <span class="secret-heading-sub">THOUGHTS</span>
+    <p class="secret-msg">
+      よくぞたどり着いたな、<br>
+      私のヒミツを教えて差し上げよう。
+    </p>
+    <a class="secret-card" href="https://note.com/ito_teki_na/n/n835549488979" target="_blank" rel="noopener">
+      <span class="secret-card-label">✦ FEATURED ARTICLE · NOTE.COM</span>
+      <p class="secret-card-title">AIが全部作る時代に、私たちは何を作るのか？</p>
+      <div class="secret-card-meta">
+        <span>2026.04.18</span>
+        <span>♥ 4</span>
+        <span>note.com / ito_teki_na</span>
+      </div>
+    </a>
+    <button class="secret-close" id="secretClose">✕ CLOSE</button>
+  </div>
+</div>
+
+</body>
+</html>

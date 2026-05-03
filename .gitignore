@@ -1,0 +1,4 @@
+lp-test/
+asset/
+*.tar.gz
+.DS_Store
